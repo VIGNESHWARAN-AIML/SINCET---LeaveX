@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SINCET LeaveX | Advanced Professional Edition</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* ==========================================================================
+           1. CSS VARIABLES & THEME (Maroon & Gold Enterprise Theme)
+           ========================================================================== */
+        :root {
+            --primary: #6b0f1a; 
+            --primary-hover: #500a12;
+            --primary-light: #fdf3f4;
+            --secondary: #e8c96a; 
+            --secondary-hover: #cfa84a;
+            --bg-body: #f4f7fe;
+            --bg-card: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --success: #10b981;
+            --success-bg: #d1fae5;
+            --danger: #ef4444;
+            --danger-bg: #fee2e2;
+            --warning: #f59e0b;
+            --warning-bg: #fef3c7;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.05), 0 2px 4px -1px rgba(0,0,0,0.03);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* ==========================================================================
+           2. RESET & BASE
+           ========================================================================== */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { background-color: var(--bg-body); color: var(--text-main); display: flex; height: 100vh; overflow: hidden; font-size: 15px; }
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        /* ==========================================================================
+           3. LAYOUT & SIDEBAR
+           ========================================================================== */
+        .sidebar {
+            width: 280px; background: var(--bg-card); border-right: 1px solid var(--border);
+            display: flex; flex-direction: column; z-index: 50; transition: transform 0.3s ease;
+        }
+        .sidebar-header { padding: 2rem 1.5rem 1rem; display: flex; align-items: center; gap: 12px; }
+        .logo-icon { background: var(--primary); color: var(--secondary); width: 42px; height: 42px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; font-weight: 700; }
+        .logo-text { font-size: 1.3rem; font-weight: 800; color: var(--primary); letter-spacing: -0.5px; line-height: 1.2; }
+        .logo-sub { font-size: 0.75rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 1px; }
+        
+        .nav-wrapper { padding: 1rem; overflow-y: auto; flex: 1; }
+        .nav-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text-muted); font-weight: 700; margin: 1.5rem 0 0.5rem 0.8rem; }
+        .nav-btn {
+            width: 100%; display: flex; align-items: center; gap: 12px; padding: 0.85rem 1rem;
+            background: transparent; border: none; border-radius: var(--radius-md);
+            color: var(--text-main); font-size: 0.95rem; font-weight: 500; cursor: pointer;
+            transition: var(--transition); text-align: left; margin-bottom: 0.2rem;
+        }
+        .nav-btn i { font-size: 1.1rem; width: 20px; text-align: center; color: var(--text-muted); transition: var(--transition); }
+        .nav-btn:hover { background: var(--bg-body); color: var(--primary); }
+        .nav-btn:hover i { color: var(--primary); }
+        .nav-btn.active { background: var(--primary); color: white; font-weight: 600; box-shadow: var(--shadow-md); }
+        .nav-btn.active i { color: var(--secondary); }
+
+        .main-wrapper { flex: 1; display: flex; flex-direction: column; overflow: hidden; position: relative; }
+        
+        /* Topbar */
+        .topbar { background: var(--bg-card); height: 70px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 2rem; }
+        .mobile-toggle { display: none; background: none; border: none; font-size: 1.5rem; color: var(--text-main); cursor: pointer; }
+        .user-profile { display: flex; align-items: center; gap: 12px; }
+        .avatar { width: 40px; height: 40px; background: var(--primary-light); color: var(--primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 600; }
+
+        /* Main Content */
+        .content-area { flex: 1; padding: 2.5rem; overflow-y: auto; scroll-behavior: smooth; }
+        .page { display: none; animation: fadeUp 0.4s ease forwards; opacity: 0; transform: translateY(10px); }
+        .page.active { display: block; }
+        @keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
+
+        .page-header { margin-bottom: 2rem; }
+        .page-title { font-size: 1.8rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.4rem; }
+        .page-desc { color: var(--text-muted); font-size: 0.95rem; }
+
+        /* ==========================================================================
+           4. COMPONENTS
+           ========================================================================== */
+        .card { background: var(--bg-card); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); border: 1px solid var(--border); padding: 1.8rem; margin-bottom: 1.5rem; transition: var(--transition); }
+        .card:hover { box-shadow: var(--shadow-md); }
+        .card-header { font-size: 1.1rem; font-weight: 600; color: var(--primary); margin-bottom: 1.5rem; display: flex; align-items: center; gap: 8px; padding-bottom: 1rem; border-bottom: 1px solid var(--border); }
+        
+        .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; }
+        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+        .input-group { display: flex; flex-direction: column; gap: 0.5rem; }
+        .input-group label { font-size: 0.85rem; font-weight: 600; color: var(--text-main); }
+        .required::after { content: " *"; color: var(--danger); }
+        input, select, textarea { width: 100%; padding: 0.8rem 1rem; border: 1px solid var(--border); border-radius: var(--radius-md); font-size: 0.95rem; background: #fafafa; transition: var(--transition); outline: none; }
+        input:focus, select:focus, textarea:focus { background: #fff; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(107, 15, 26, 0.1); }
+        
+        .file-drop-zone { border: 2px dashed var(--border); border-radius: var(--radius-md); padding: 2rem; text-align: center; background: #fafafa; cursor: pointer; transition: var(--transition); }
+        .file-drop-zone:hover { border-color: var(--primary); background: var(--primary-light); }
+        .file-drop-zone i { font-size: 2rem; color: var(--primary); margin-bottom: 0.5rem; }
+
+        .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0.8rem 1.5rem; border-radius: var(--radius-md); font-size: 0.95rem; font-weight: 600; cursor: pointer; border: none; transition: var(--transition); }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-hover); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(107,15,26,0.2); }
+        .btn-secondary { background: var(--primary-light); color: var(--primary); }
+        .btn-secondary:hover { background: #f3e6e8; }
+        .btn-gold { background: var(--secondary); color: var(--primary); }
+        .btn-gold:hover { background: var(--secondary-hover); }
+        .btn-danger { background: var(--danger-bg); color: var(--danger); }
+        .btn-danger:hover { background: #fca5a5; color: #7f1d1d; }
+        .btn-sm { padding: 0.4rem 0.8rem; font-size: 0.85rem; border-radius: 6px; }
+
+        .table-responsive { overflow-x: auto; }
+        .data-table { width: 100%; border-collapse: separate; border-spacing: 0; text-align: left; }
+        .data-table th { padding: 1.2rem 1rem; background: #f8fafc; color: var(--text-muted); font-size: 0.85rem; text-transform: uppercase; border-bottom: 1px solid var(--border); white-space: nowrap; }
+        .data-table td { padding: 1rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
+        .data-table tr:hover td { background: #f8fafc; }
+
+        .badge { padding: 0.35rem 0.75rem; border-radius: 20px; font-size: 0.8rem; font-weight: 600; display: inline-flex; align-items: center; gap: 5px; }
+        .badge-pending { background: var(--warning-bg); color: #b45309; }
+        .badge-approved { background: var(--success-bg); color: #047857; }
+        .badge-rejected { background: var(--danger-bg); color: #b91c1c; }
+
+        .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; margin-bottom: 2rem; }
+        .stat-card { background: var(--bg-card); padding: 1.5rem; border-radius: var(--radius-lg); border: 1px solid var(--border); display: flex; flex-direction: column; }
+        .stat-val { font-size: 2rem; font-weight: 700; color: var(--primary); margin: 0.5rem 0; }
+        .stat-title { font-size: 0.9rem; color: var(--text-muted); font-weight: 600; }
+
+        /* ==========================================================================
+           5. TOAST NOTIFICATIONS
+           ========================================================================== */
+        #toast-container { position: fixed; bottom: 20px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 10px; }
+        .toast { min-width: 300px; padding: 1rem 1.5rem; border-radius: var(--radius-md); background: white; box-shadow: 0 10px 25px rgba(0,0,0,0.1); display: flex; align-items: center; gap: 12px; transform: translateX(120%); transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); border-left: 5px solid transparent; }
+        .toast.show { transform: translateX(0); }
+        .toast-success { border-color: var(--success); }
+        .toast-success i { color: var(--success); }
+        .toast-error { border-color: var(--danger); }
+        .toast-error i { color: var(--danger); }
+        .toast-info { border-color: var(--primary); }
+        .toast-info i { color: var(--primary); }
+
+        .fa-spinner { animation: spin 1s linear infinite; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        /* ==========================================================================
+           6. RESPONSIVE DESIGN
+           ========================================================================== */
+        @media (max-width: 1024px) {
+            .grid-3 { grid-template-columns: repeat(2, 1fr); }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 768px) {
+            .sidebar { position: fixed; transform: translateX(-100%); height: 100vh; box-shadow: 20px 0 30px rgba(0,0,0,0.1); }
+            .sidebar.open { transform: translateX(0); }
+            .mobile-toggle { display: block; }
+            .grid-2, .grid-3, .stats-grid { grid-template-columns: 1fr; }
+            .content-area { padding: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="logo-icon"><i class="fa-solid fa-graduation-cap"></i></div>
+            <div>
+                <div class="logo-text">LeaveX</div>
+                <div class="logo-sub">SINCET PORTAL</div>
+            </div>
+        </div>
+        <div class="nav-wrapper">
+            <div class="nav-label">Student Space</div>
+            <button class="nav-btn active" data-target="apply-leave"><i class="fa-solid fa-pen-nib"></i> Apply Leave</button>
+            <button class="nav-btn" data-target="tracker"><i class="fa-solid fa-chart-pie"></i> Leave Tracker</button>
+            <button class="nav-btn" data-target="attendance"><i class="fa-solid fa-calculator"></i> Attendance Calc</button>
+            
+            <div class="nav-label" style="margin-top: 2rem;">Administration</div>
+            <button class="nav-btn" data-target="admin-panel"><i class="fa-solid fa-shield-halved"></i> Admin Panel</button>
+            <button class="nav-btn" data-target="config-hub"><i class="fa-solid fa-gears"></i> Integrations</button>
+        </div>
+    </aside>
+
+    <div class="main-wrapper">
+        <header class="topbar">
+            <button class="mobile-toggle" id="mobile-toggle"><i class="fa-solid fa-bars"></i></button>
+            <div style="flex:1"></div>
+            <div class="user-profile">
+                <div style="text-align: right;">
+                    <div style="font-weight: 600; font-size: 0.9rem;">Student User</div>
+                    <div style="font-size: 0.75rem; color: var(--text-muted);">CS Dept • 3rd Year</div>
+                </div>
+                <div class="avatar">ST</div>
+            </div>
+        </header>
+
+        <main class="content-area">
+
+            <section id="apply-leave" class="page active">
+                <div class="page-header">
+                    <h2 class="page-title">Leave Application</h2>
+                    <p class="page-desc">Submit your details below. Your SINCET LeaveX record and AI letter will be generated automatically.</p>
+                </div>
+                
+                <form id="leave-form">
+                    <div class="card">
+                        <div class="card-header"><i class="fa-regular fa-id-card"></i> Student Identity</div>
+                        <div class="grid-3">
+                            <div class="input-group">
+                                <label class="required">Full Name</label>
+                                <input type="text" id="fname" required placeholder="e.g., Saikrishnan M">
+                            </div>
+                            <div class="input-group">
+                                <label class="required">Register Number</label>
+                                <input type="text" id="regno" required placeholder="e.g., 821621104033">
+                            </div>
+                            <div class="input-group">
+                                <label class="required">Department</label>
+                                <select id="dept" required>
+                                    <option value="">Select Department...</option>
+                                    <option>Computer Science (CSE)</option>
+                                    <option>Mechanical (MECH)</option>
+                                    <option>Electronics (ECE)</option>
+                                    <option>Civil Engineering</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header"><i class="fa-regular fa-calendar-check"></i> Leave Particulars</div>
+                        <div class="grid-2">
+                            <div class="input-group">
+                                <label class="required">Leave Category</label>
+                                <select id="leave-type" required>
+                                    <option value="">Select Category...</option>
+                                    <option>Medical Leave</option>
+                                    <option>Family Emergency</option>
+                                    <option>Personal Event / Function</option>
+                                    <option>Industrial Visit / Symposium</option>
+                                </select>
+                            </div>
+                            <div class="input-group">
+                                <label>Upload Medical Certificate</label>
+                                <div class="file-drop-zone" id="drop-zone">
+                                    <i class="fa-solid fa-cloud-arrow-up"></i>
+                                    <p style="font-weight: 500; margin-bottom: 5px;">Click or Drag file here</p>
+                                    <p style="font-size: 0.8rem; color: var(--text-muted);">PDF, JPG, PNG up to 5MB</p>
+                                    <input type="file" id="cert-upload" style="display:none;" accept=".pdf,.jpg,.png">
+                                </div>
+                            </div>
+                            <div class="input-group">
+                                <label class="required">Start Date</label>
+                                <input type="date" id="start-date" required>
+                            </div>
+                            <div class="input-group">
+                                <label class="required">End Date</label>
+                                <input type="date" id="end-date" required>
+                            </div>
+                        </div>
+                        <div class="input-group" style="margin-top: 1.5rem;">
+                            <label class="required">Detailed Reason</label>
+                            <textarea id="reason" rows="4" required placeholder="Provide a clear, formal reason for your absence..."></textarea>
+                        </div>
+                    </div>
+
+                    <div class="card" style="background: var(--primary-light); border-color: #f3e6e8;">
+                        <div class="card-header" style="border-bottom: none; padding-bottom: 0;"><i class="fa-solid fa-wand-magic-sparkles"></i> AI Letter Configurator</div>
+                        <div class="grid-2" style="margin-top: 1rem;">
+                            <div class="input-group">
+                                <label>Tone</label>
+                                <select id="ai-tone"><option>Formal & Professional</option><option>Humble & Requesting</option></select>
+                            </div>
+                            <div class="input-group">
+                                <label>Detail Level</label>
+                                <select id="ai-style"><option>Standard</option><option>Elaborate</option></select>
+                            </div>
+                        </div>
+                        <div style="margin-top: 1.5rem; display: flex; gap: 1rem;">
+                            <button type="button" class="btn btn-gold" id="btn-generate-ai"><i class="fa-solid fa-robot"></i> Generate Draft</button>
+                            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-paper-plane"></i> Submit Application</button>
+                        </div>
+                        
+                        <div id="ai-output-box" style="display: none; margin-top: 1.5rem;">
+                            <label style="font-weight: 600; font-size: 0.85rem; color: var(--primary); display:block; margin-bottom: 0.5rem;">Final AI Letter Draft (Editable)</label>
+                            <textarea id="ai-letter-content" rows="10" style="background: white; border-color: var(--secondary);"></textarea>
+                        </div>
+                    </div>
+                </form>
+            </section>
+
+            <section id="tracker" class="page">
+                <div class="page-header">
+                    <h2 class="page-title">My Leave History</h2>
+                    <p class="page-desc">Real-time status of all your submitted LeaveX applications.</p>
+                </div>
+                
+                <div class="stats-grid">
+                    <div class="stat-card"><div class="stat-title">Total Applications</div><div class="stat-val" id="stat-total">0</div></div>
+                    <div class="stat-card"><div class="stat-title">Approved</div><div class="stat-val" style="color: var(--success);" id="stat-approved">0</div></div>
+                    <div class="stat-card"><div class="stat-title">Pending Review</div><div class="stat-val" style="color: var(--warning);" id="stat-pending">0</div></div>
+                    <div class="stat-card"><div class="stat-title">Rejected</div><div class="stat-val" style="color: var(--danger);" id="stat-rejected">0</div></div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header" style="justify-content: space-between;">
+                        <div><i class="fa-solid fa-list-check"></i> Application Records</div>
+                        <button class="btn btn-secondary btn-sm" onclick="exportTableToCSV('tracker-table', 'LeaveX_Records.csv')"><i class="fa-solid fa-file-csv"></i> Export CSV</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="data-table" id="tracker-table">
+                            <thead>
+                                <tr><th>App ID</th><th>Applied On</th><th>Leave Dates</th><th>Type</th><th>Status</th></tr>
+                            </thead>
+                            <tbody id="tracker-tbody">
+                                </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section id="admin-panel" class="page">
+                <div class="page-header">
+                    <h2 class="page-title">HOD / Admin Dashboard</h2>
+                    <p class="page-desc">Review, approve, or reject student leave requests in LeaveX.</p>
+                </div>
+
+                <div class="card">
+                    <div class="card-header"><i class="fa-solid fa-inbox"></i> Incoming Requests</div>
+                    <div class="table-responsive">
+                        <table class="data-table" id="admin-table">
+                            <thead>
+                                <tr><th>App ID</th><th>Student Details</th><th>Dates & Reason</th><th>Type</th><th>Actions</th></tr>
+                            </thead>
+                            <tbody id="admin-tbody">
+                                </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section id="config-hub" class="page">
+                <div class="page-header">
+                    <h2 class="page-title">Integration Hub</h2>
+                    <p class="page-desc">Connect EmailJS, Twilio SMS, and Google Sheets endpoints.</p>
+                </div>
+                
+                <div class="grid-2">
+                    <div class="card">
+                        <div class="card-header"><i class="fa-solid fa-envelope-open-text"></i> EmailJS Config</div>
+                        <div class="input-group"><label>Service ID</label><input type="text" id="cfg-email-svc" placeholder="service_xyz"></div>
+                        <div class="input-group" style="margin-top:1rem;"><label>Template ID</label><input type="text" id="cfg-email-tmp" placeholder="template_xyz"></div>
+                        <button class="btn btn-primary" style="margin-top: 1.5rem;" onclick="saveConfig('email')">Save Email Config</button>
+                    </div>
+                    <div class="card">
+                        <div class="card-header"><i class="fa-brands fa-google-drive"></i> Google Sheets Webhook</div>
+                        <div class="input-group"><label>Apps Script Web App URL</label><input type="text" id="cfg-sheet-url" placeholder="https://script.google.com/macros/s/.../exec"></div>
+                        <button class="btn btn-primary" style="margin-top: 1.5rem;" onclick="saveConfig('sheet')">Save Webhook</button>
+                    </div>
+                </div>
+            </section>
+
+            <section id="attendance" class="page">
+                <div class="page-header">
+                    <h2 class="page-title">Attendance Forecaster</h2>
+                    <p class="page-desc">Simulate how taking leave will affect your overall attendance percentage.</p>
+                </div>
+                <div class="card" style="max-width: 600px;">
+                    <div class="grid-2">
+                        <div class="input-group"><label>Total Working Days (Conducted)</label><input type="number" id="att-total" value="90"></div>
+                        <div class="input-group"><label>Days Attended So Far</label><input type="number" id="att-present" value="75"></div>
+                        <div class="input-group"><label>Leave Days Planned</label><input type="number" id="att-planned" value="3"></div>
+                        <div class="input-group"><label>Required Percentage %</label><select id="att-req"><option value="75">75% (Standard)</option><option value="80">80% (Strict)</option></select></div>
+                    </div>
+                    <button class="btn btn-primary" style="width: 100%; margin-top: 1.5rem;" onclick="calcAttendance()">Calculate Forecast</button>
+                    
+                    <div style="text-align: center; margin-top: 2rem; padding: 2rem; background: var(--bg-body); border-radius: var(--radius-md); border: 1px dashed var(--border);">
+                        <div style="font-size: 0.9rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px;">Projected Attendance</div>
+                        <div id="att-result-val" style="font-size: 3.5rem; font-weight: 800; color: var(--primary); margin: 0.5rem 0;">--%</div>
+                        <div id="att-result-msg" style="font-weight: 600;">Enter values and calculate.</div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <div id="toast-container"></div>
+
+    <script>
+        /** --- 1. STATE MANAGEMENT (Simulated Database via LocalStorage) --- */
+        const AppState = {
+            leaves: JSON.parse(localStorage.getItem('leavex_sincet_leaves')) || [],
+            save: function() {
+                localStorage.setItem('leavex_sincet_leaves', JSON.stringify(this.leaves));
+                renderTables();
+                updateDashboardStats();
+            },
+            addLeave: function(leaveObj) {
+                this.leaves.unshift(leaveObj); // Add to beginning
+                this.save();
+            },
+            updateStatus: function(id, newStatus) {
+                const index = this.leaves.findIndex(l => l.id === id);
+                if(index > -1) {
+                    this.leaves[index].status = newStatus;
+                    this.save();
+                }
+            }
+        };
+
+        /** --- 2. UI UTILITIES (Toasts, Routing, DragDrop) --- */
+        const Toast = {
+            show: function(msg, type='info') {
+                const container = document.getElementById('toast-container');
+                const toast = document.createElement('div');
+                toast.className = `toast toast-${type}`;
+                let icon = type==='success' ? 'fa-circle-check' : type==='error' ? 'fa-circle-exclamation' : 'fa-circle-info';
+                toast.innerHTML = `<i class="fa-solid ${icon} fa-lg"></i> <div style="font-weight:500;">${msg}</div>`;
+                container.appendChild(toast);
+                
+                // Animate in
+                setTimeout(() => toast.classList.add('show'), 10);
+                // Remove after 3.5s
+                setTimeout(() => {
+                    toast.classList.remove('show');
+                    setTimeout(() => toast.remove(), 300);
+                }, 3500);
+            }
+        };
+
+        // Mobile Menu
+        const sidebar = document.getElementById('sidebar');
+        document.getElementById('mobile-toggle').addEventListener('click', () => {
+            sidebar.classList.toggle('open');
+        });
+
+        // Router (Tab Switching)
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+                
+                e.currentTarget.classList.add('active');
+                document.getElementById(e.currentTarget.dataset.target).classList.add('active');
+                
+                if(window.innerWidth <= 768) sidebar.classList.remove('open'); // Close menu on mobile click
+            });
+        });
+
+        // Drag and Drop Zone
+        const dropZone = document.getElementById('drop-zone');
+        const fileInput = document.getElementById('cert-upload');
+        dropZone.addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', (e) => {
+            if(e.target.files.length > 0) {
+                dropZone.innerHTML = `<i class="fa-solid fa-file-circle-check" style="color:var(--success)"></i><p style="font-weight:600; color:var(--success)">${e.target.files[0].name}</p>`;
+            }
+        });
+
+        /** --- 3. CORE FUNCTIONS (AI, Forms, Tables) --- */
+        
+        // AI Generator Mock
+        document.getElementById('btn-generate-ai').addEventListener('click', function() {
+            const btn = this;
+            const fname = document.getElementById('fname').value || '[Student Name]';
+            const dept = document.getElementById('dept').value || '[Dept]';
+            const from = document.getElementById('start-date').value || '[Start]';
+            const to = document.getElementById('end-date').value || '[End]';
+            const reason = document.getElementById('reason').value || '[Reason]';
+            const tone = document.getElementById('ai-tone').value;
+            
+            // Validate minimal inputs
+            if(!document.getElementById('fname').value || !document.getElementById('reason').value) {
+                return Toast.show("Please fill Name and Reason before generating.", "error");
+            }
+
+            btn.innerHTML = `<i class="fa-solid fa-spinner"></i> Crafting...`;
+            btn.disabled = true;
+
+            setTimeout(() => {
+                let intro = tone.includes("Humble") ? "I humbly request you to grant me" : "I am writing to formally request";
+                const letter = `From:\n${fname}\n${dept}\n\nTo:\nThe Head of Department\nSir Issac Newton College of Engineering and Technology\n\nSubject: Leave Application Request\n\nRespected Sir/Madam,\n\n${intro} a leave of absence from ${from} to ${to}. The primary reason for my absence is: ${reason}.\n\nI assure you that I will take responsibility for any academic work missed during this period. I request you to kindly approve my application.\n\nYours sincerely,\n${fname}`;
+                
+                document.getElementById('ai-letter-content').value = letter;
+                document.getElementById('ai-output-box').style.display = 'block';
+                
+                btn.innerHTML = `<i class="fa-solid fa-check"></i> Draft Ready`;
+                btn.classList.remove('btn-gold'); btn.classList.add('btn-secondary');
+                btn.disabled = false;
+                Toast.show("AI Letter generated successfully via LeaveX!", "success");
+            }, 1200);
+        });
+
+        // Submit Form
+        document.getElementById('leave-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Build Data Object
+            const newLeave = {
+                id: 'APP-' + Math.floor(10000 + Math.random() * 90000),
+                student: document.getElementById('fname').value,
+                regno: document.getElementById('regno').value,
+                dept: document.getElementById('dept').value,
+                type: document.getElementById('leave-type').value,
+                from: document.getElementById('start-date').value,
+                to: document.getElementById('end-date').value,
+                reason: document.getElementById('reason').value,
+                status: 'Pending',
+                appliedOn: new Date().toLocaleDateString('en-GB')
+            };
+
+            AppState.addLeave(newLeave);
+            
+            Toast.show(`LeaveX Application ${newLeave.id} submitted!`, "success");
+            this.reset();
+            document.getElementById('ai-output-box').style.display = 'none';
+            document.getElementById('btn-generate-ai').innerHTML = `<i class="fa-solid fa-robot"></i> Generate Draft`;
+            document.getElementById('btn-generate-ai').className = 'btn btn-gold';
+            dropZone.innerHTML = `<i class="fa-solid fa-cloud-arrow-up"></i><p style="font-weight: 500; margin-bottom: 5px;">Click or Drag file here</p>`;
+            
+            // Auto switch to tracker tab to show result
+            document.querySelector('[data-target="tracker"]').click();
+        });
+
+        // Render Tables & Dashboard
+        function renderTables() {
+            const trackerTbody = document.getElementById('tracker-tbody');
+            const adminTbody = document.getElementById('admin-tbody');
+            
+            trackerTbody.innerHTML = '';
+            adminTbody.innerHTML = '';
+
+            if(AppState.leaves.length === 0) {
+                trackerTbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding: 2rem; color:var(--text-muted);">No LeaveX applications found.</td></tr>`;
+                adminTbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding: 2rem; color:var(--text-muted);">No pending requests.</td></tr>`;
+                return;
+            }
+
+            AppState.leaves.forEach(l => {
+                // Badge Logic
+                let badgeClass = l.status === 'Approved' ? 'badge-approved' : l.status === 'Rejected' ? 'badge-rejected' : 'badge-pending';
+                let icon = l.status === 'Approved' ? 'fa-check' : l.status === 'Rejected' ? 'fa-xmark' : 'fa-clock-rotate-left';
+                let badgeHTML = `<span class="badge ${badgeClass}"><i class="fa-solid ${icon}"></i> ${l.status}</span>`;
+
+                // Tracker Row
+                trackerTbody.innerHTML += `
+                    <tr>
+                        <td style="font-weight:600; color:var(--primary);">${l.id}</td>
+                        <td>${l.appliedOn}</td>
+                        <td>${l.from} <i class="fa-solid fa-arrow-right" style="font-size:0.7rem; color:var(--text-muted); margin:0 5px;"></i> ${l.to}</td>
+                        <td>${l.type}</td>
+                        <td>${badgeHTML}</td>
+                    </tr>
+                `;
+
+                // Admin Row
+                let actionBtns = l.status === 'Pending' ? `
+                    <button class="btn btn-sm" style="background:var(--success-bg); color:var(--success);" onclick="processLeave('${l.id}', 'Approved')"><i class="fa-solid fa-check"></i></button>
+                    <button class="btn btn-sm btn-danger" onclick="processLeave('${l.id}', 'Rejected')"><i class="fa-solid fa-xmark"></i></button>
+                ` : badgeHTML; // Show badge if already processed
+
+                adminTbody.innerHTML += `
+                    <tr>
+                        <td style="font-weight:600;">${l.id}</td>
+                        <td><div style="font-weight:600;">${l.student}</div><div style="font-size:0.8rem; color:var(--text-muted);">${l.regno} • ${l.dept}</div></td>
+                        <td><div style="font-size:0.85rem;"><b>Dates:</b> ${l.from} to ${l.to}</div><div style="font-size:0.85rem; margin-top:4px; max-width:200px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"><b>Reason:</b> ${l.reason}</div></td>
+                        <td><span style="background:#f1f5f9; padding:4px 8px; border-radius:4px; font-size:0.8rem;">${l.type}</span></td>
+                        <td style="display:flex; gap:8px;">${actionBtns}</td>
+                    </tr>
+                `;
+            });
+        }
+
+        function updateDashboardStats() {
+            document.getElementById('stat-total').innerText = AppState.leaves.length;
+            document.getElementById('stat-approved').innerText = AppState.leaves.filter(l => l.status === 'Approved').length;
+            document.getElementById('stat-pending').innerText = AppState.leaves.filter(l => l.status === 'Pending').length;
+            document.getElementById('stat-rejected').innerText = AppState.leaves.filter(l => l.status === 'Rejected').length;
+        }
+
+        // Admin Action
+        window.processLeave = function(id, status) {
+            AppState.updateStatus(id, status);
+            Toast.show(`Application ${id} marked as ${status} in LeaveX.`, status === 'Approved' ? 'success' : 'error');
+        };
+
+        // Attendance Calculator
+        window.calcAttendance = function() {
+            const total = parseFloat(document.getElementById('att-total').value);
+            const present = parseFloat(document.getElementById('att-present').value);
+            const planned = parseFloat(document.getElementById('att-planned').value);
+            const req = parseFloat(document.getElementById('att-req').value);
+
+            // Calculation assuming total working days will eventually include the days student is absent
+            const projected = ((present / (total + planned)) * 100).toFixed(1);
+            
+            const resVal = document.getElementById('att-result-val');
+            const resMsg = document.getElementById('att-result-msg');
+            
+            resVal.innerText = projected + "%";
+            
+            if(projected >= req) {
+                resVal.style.color = "var(--success)";
+                resMsg.innerHTML = `<i class="fa-solid fa-shield-check"></i> Safe Zone! You satisfy the ${req}% rule.`;
+                resMsg.style.color = "var(--success)";
+            } else {
+                resVal.style.color = "var(--danger)";
+                resMsg.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> Danger Zone! Attendance drops below ${req}%.`;
+                resMsg.style.color = "var(--danger)";
+            }
+        };
+
+        // Config Saver Mock
+        window.saveConfig = function(type) {
+            Toast.show(`LeaveX ${type.toUpperCase()} Configuration Saved Securely.`, "success");
+        };
+
+        // CSV Exporter
+        window.exportTableToCSV = function(tableId, filename) {
+            const table = document.getElementById(tableId);
+            let csv = [];
+            for (let i = 0; i < table.rows.length; i++) {
+                let row = [], cols = table.rows[i].querySelectorAll("td, th");
+                for (let j = 0; j < cols.length; j++) 
+                    row.push('"' + cols[j].innerText.replace(/"/g, '""') + '"');
+                csv.push(row.join(","));
+            }
+            const csvFile = new Blob([csv.join("\n")], {type: "text/csv"});
+            const downloadLink = document.createElement("a");
+            downloadLink.download = filename;
+            downloadLink.href = window.URL.createObjectURL(csvFile);
+            downloadLink.style.display = "none";
+            document.body.appendChild(downloadLink);
+            downloadLink.click();
+            document.body.removeChild(downloadLink);
+            Toast.show("Exporting CSV file...", "success");
+        };
+
+        // Init
+        renderTables();
+        updateDashboardStats();
+
+    </script>
+</body>
+</html>
